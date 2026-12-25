@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autostep Sample Workflow P&amp;L &amp; Bottleneck ROI Card</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #131a2e;
+    --panel-alt: #19223a;
+    --border: #25304f;
+    --text: #e6ecf5;
+    --muted: #93a1be;
+    --accent: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 24px 48px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #162344 0%, var(--bg) 52%);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .container { max-width: 1120px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+  }
+  h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; }
+  .badge {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .kpi-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .kpi-value { font-size: 1.45rem; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .text-rose { color: var(--rose); }
+  .text-emerald { color: var(--emerald); }
+  .text-amber { color: var(--amber); }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 880px) { .grid-2 { grid-template-columns: 1fr; } }
+  section.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 22px;
+  }
+  .grid-2 > section.card { margin-bottom: 0; }
+  h2 { margin: 0 0 14px; font-size: 1.05rem; letter-spacing: -0.01em; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+  th { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; }
+  .srv { color: var(--muted); }
+  .muted { color: var(--muted); }
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    margin: 1px 2px 1px 0;
+  }
+  .pill-ok { background: rgba(52, 211, 153, 0.14); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.35); }
+  .pill-bad { background: rgba(251, 113, 133, 0.14); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.35); }
+  .pill-warn { background: rgba(251, 191, 36, 0.14); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+  .pill-info { background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); }
+  .chart-svg { width: 100%; height: auto; display: block; }
+  .svg-label { fill: var(--text); font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .svg-value { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .svg-legend { fill: var(--muted); font-size: 10.5px; }
+  .svg-track { fill: var(--panel-alt); }
+  .svg-bar-useful { fill: var(--accent); }
+  .svg-bar-waste { fill: var(--rose); }
+  .bar-cell { min-width: 150px; }
+  .css-bar-track {
+    position: relative;
+    display: inline-flex;
+    height: 10px;
+    background: var(--panel-alt);
+    border-radius: 999px;
+    overflow: hidden;
+    vertical-align: middle;
+    max-width: 100px;
+  }
+  .css-bar-track.full { display: flex; width: 100%; max-width: none; height: 7px; margin: 6px 0; }
+  .css-bar-fill { background: var(--accent); flex: 1; }
+  .css-bar-waste { background: var(--rose); height: 100%; }
+  .css-bar-save { background: var(--emerald); height: 100%; border-radius: 999px; }
+  .bar-pct { font-size: 0.78rem; color: var(--muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .saving-item { margin-bottom: 14px; }
+  .saving-item:last-child { margin-bottom: 0; }
+  .saving-head { display: flex; justify-content: space-between; font-size: 0.88rem; }
+  .saving-amt { color: var(--emerald); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .saving-desc { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+  footer { color: var(--muted); font-size: 0.78rem; text-align: center; margin-top: 12px; }
+  @media print {
+    body { background: #fff; color: #111; padding: 12px; }
+    .kpi, section.card { border-color: #cbd5e1; background: #fff; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Autostep Sample Workflow P&amp;L &amp; Bottleneck ROI Card</h1>
+      <p class="subtitle">Generated 2026-12-25T04:47:08.527Z &middot; Self-contained offline report (zero external assets)</p>
+    </div>
+    <span class="badge">MCP Unit Economics</span>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Total Calls</div>
+      <div class="kpi-value">23</div>
+      <div class="kpi-sub">18 ok &middot; 5 err</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Spend</div>
+      <div class="kpi-value">$1.0404</div>
+      <div class="kpi-sub">22,998 in / 20,056 out tok</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Error Rate</div>
+      <div class="kpi-value text-rose">21.7%</div>
+      <div class="kpi-sub">Standalone err cost $0.0121</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Retry Waste</div>
+      <div class="kpi-value text-rose">$0.0507</div>
+      <div class="kpi-sub">4 retry attempt(s)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Latency P95</div>
+      <div class="kpi-value ">195.0 ms</div>
+      <div class="kpi-sub">p50 44.8 ms &middot; max 219.3 ms</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Est. Savings</div>
+      <div class="kpi-value text-emerald">$0.1016</div>
+      <div class="kpi-sub">9.8% of total spend</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>Cost Drivers: Useful Spend vs Retry Waste</h2>
+      
+    <svg viewBox="0 0 700 280" class="chart-svg" role="img" aria-label="Cost drivers vs retry waste">
+      
+      <g>
+        <text x="185" y="30" text-anchor="end" class="svg-label">llm_deep_research</text>
+        <rect x="195" y="18" width="360" height="18" rx="4" class="svg-track" />
+        <rect x="195" y="18" width="359.6" height="18" rx="4" class="svg-bar-useful" />
+        <rect x="554.6" y="18" width="0.4" height="18" rx="3" class="svg-bar-waste" />
+        <text x="565" y="30" class="svg-value">$0.3874 ($0.0004 waste)</text>
+      </g>
+      <g>
+        <text x="185" y="64" text-anchor="end" class="svg-label">crm_enrich_company</text>
+        <rect x="195" y="52" width="360" height="18" rx="4" class="svg-track" />
+        <rect x="195" y="52" width="149.8" height="18" rx="4" class="svg-bar-useful" />
+        
+        <text x="565" y="64" class="svg-value">$0.1612 (15.5%)</text>
+      </g>
+      <g>
+        <text x="185" y="98" text-anchor="end" class="svg-label">pdf_ocr_extract</text>
+        <rect x="195" y="86" width="360" height="18" rx="4" class="svg-track" />
+        <rect x="195" y="86" width="96.1" height="18" rx="4" class="svg-bar-useful" />
+        <rect x="291.1" y="86" width="37.4" height="18" rx="3" class="svg-bar-waste" />
+        <text x="565" y="98" class="svg-value">$0.1437 ($0.0402 waste)</text>
+      </g>
+      <g>
+        <text x="185" y="132" text-anchor="end" class="svg-label">vector_rag_query</text>
+        <rect x="195" y="120" width="360" height="18" rx="4" class="svg-track" />
+        <rect x="195" y="120" width="104.2" height="18" rx="4" class="svg-bar-useful" />
+        
+        <text x="565" y="132" class="svg-value">$0.1121 (10.8%)</text>
+      </g>
+      <g>
+        <text x="185" y="166" text-anchor="end" class="svg-label">crm_enrich_company</text>
+        <rect x="195" y="154" width="360" height="18" rx="4" class="svg-track" />
+        <rect x="195" y="154" width="74.8" height="18" rx="4" class="svg-bar-useful" />
+        
+        <text x="565" y="166" class="svg-value">$0.0805 (7.7%)</text>
+      </g>
+      <g>
+        <text x="185" y="200" text-anchor="end" class="svg-label">vector_rag_query</text>
+        <rect x="195" y="188" width="360" height="18" rx="4" class="svg-track" />
+        <rect x="195" y="188" width="59.1" height="18" rx="4" class="svg-bar-useful" />
+        
+        <text x="565" y="200" class="svg-value">$0.0636 (6.1%)</text>
+      </g>
+      <g>
+        <text x="185" y="234" text-anchor="end" class="svg-label">sql_warehouse_query</text>
+        <rect x="195" y="222" width="360" height="18" rx="4" class="svg-track" />
+        <rect x="195" y="222" width="30.3" height="18" rx="4" class="svg-bar-useful" />
+        
+        <text x="565" y="234" class="svg-value">$0.0326 (3.1%)</text>
+      </g>
+      <rect x="195" y="259" width="10" height="10" rx="2" class="svg-bar-useful" />
+      <text x="210" y="268" class="svg-legend">Direct / Useful Spend</text>
+      <rect x="350" y="259" width="10" height="10" rx="2" class="svg-bar-waste" />
+      <text x="365" y="268" class="svg-legend">Retry Waste</text>
+    </svg>
+    </section>
+    <section class="card">
+      <h2>Savings Opportunities</h2>
+      
+        <div class="saving-item">
+          <div class="saving-head">
+            <strong>Retry Elimination</strong>
+            <span class="saving-amt">$0.0507 <span class="muted">(4.9%)</span></span>
+          </div>
+          <div class="css-bar-track full"><div class="css-bar-save" style="width:4.9%"></div></div>
+          <p class="saving-desc">4 retry attempt(s) superseded or still failing; fix via backoff, jitter, and idempotency keys.</p>
+        </div>
+        <div class="saving-item">
+          <div class="saving-head">
+            <strong>Payload Truncation</strong>
+            <span class="saving-amt">$0.0448 <span class="muted">(4.3%)</span></span>
+          </div>
+          <div class="css-bar-track full"><div class="css-bar-save" style="width:4.3%"></div></div>
+          <p class="saving-desc">Tools averaging &gt;= 2,500 output tokens (vector_rag_query); ~40% reduction via top-k/pagination.</p>
+        </div>
+        <div class="saving-item">
+          <div class="saving-head">
+            <strong>Error Guardrails</strong>
+            <span class="saving-amt">$0.0060 <span class="muted">(0.6%)</span></span>
+          </div>
+          <div class="css-bar-track full"><div class="css-bar-save" style="width:0.6%"></div></div>
+          <p class="saving-desc">Standalone failed call spend $0.0121; ~50% recoverable via pre-flight schema/rate checks.</p>
+        </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:22px;">
+    <h2>Per-Workflow P&amp;L</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Workflow</th>
+            <th class="num">Calls</th>
+            <th class="num">Error Rate</th>
+            <th class="num">Spend</th>
+            <th>Cost Share</th>
+            <th class="num">Retry Waste</th>
+            <th class="num">P95 Latency</th>
+          </tr>
+        </thead>
+        <tbody>
+        <tr>
+          <td class="mono">exec-research-brief</td>
+          <td class="num">4</td>
+          <td class="num">25.0%</td>
+          <td class="num">$0.4679</td>
+          <td class="bar-cell">
+            <div class="css-bar-track" style="width:100.0%">
+              <div class="css-bar-fill"></div>
+              <div class="css-bar-waste" style="width:0.1%"></div>
+            </div>
+            <span class="bar-pct">45.0%</span>
+          </td>
+          <td class="num text-rose">$0.0004</td>
+          <td class="num">144.1 ms</td>
+        </tr>
+        <tr>
+          <td class="mono">lead-enrichment-pipeline</td>
+          <td class="num">8</td>
+          <td class="num">25.0%</td>
+          <td class="num">$0.2552</td>
+          <td class="bar-cell">
+            <div class="css-bar-track" style="width:54.5%">
+              <div class="css-bar-fill"></div>
+              <div class="css-bar-waste" style="width:3.9%"></div>
+            </div>
+            <span class="bar-pct">24.5%</span>
+          </td>
+          <td class="num text-rose">$0.0100</td>
+          <td class="num">61.9 ms</td>
+        </tr>
+        <tr>
+          <td class="mono">compliance-doc-audit</td>
+          <td class="num">6</td>
+          <td class="num">33.3%</td>
+          <td class="num">$0.2323</td>
+          <td class="bar-cell">
+            <div class="css-bar-track" style="width:49.6%">
+              <div class="css-bar-fill"></div>
+              <div class="css-bar-waste" style="width:17.3%"></div>
+            </div>
+            <span class="bar-pct">22.3%</span>
+          </td>
+          <td class="num text-rose">$0.0402</td>
+          <td class="num">214.3 ms</td>
+        </tr>
+        <tr>
+          <td class="mono">support-ticket-triage</td>
+          <td class="num">5</td>
+          <td class="num">0.0%</td>
+          <td class="num">$0.0849</td>
+          <td class="bar-cell">
+            <div class="css-bar-track" style="width:18.2%">
+              <div class="css-bar-fill"></div>
+              <div class="css-bar-waste" style="width:0.0%"></div>
+            </div>
+            <span class="bar-pct">8.2%</span>
+          </td>
+          <td class="num ">$0.0000</td>
+          <td class="num">42.7 ms</td>
+        </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Top Cost Drivers</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th class="num">Calls</th>
+            <th class="num">Total Spend</th>
+            <th class="num">Retry Waste</th>
+            <th class="num">Avg Out Tok</th>
+            <th>Flags</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td class="mono"><span class="srv">agent-runtime-sdk:</span>llm_deep_research</td>
+        <td class="num">2</td>
+        <td class="num">$0.3874</td>
+        <td class="num text-rose">$0.0004</td>
+        <td class="num">1,600</td>
+        <td><span class="pill pill-bad">HIGH_ERROR_RATE</span> <span class="pill pill-bad">RETRY_LOOP</span></td>
+      </tr>
+      <tr>
+        <td class="mono"><span class="srv">enterprise-tools-mcp:</span>crm_enrich_company</td>
+        <td class="num">2</td>
+        <td class="num">$0.1612</td>
+        <td class="num ">$0.0000</td>
+        <td class="num">120</td>
+        <td><span class="pill pill-ok">HEALTHY</span></td>
+      </tr>
+      <tr>
+        <td class="mono"><span class="srv">enterprise-tools-mcp:</span>pdf_ocr_extract</td>
+        <td class="num">2</td>
+        <td class="num">$0.1437</td>
+        <td class="num text-rose">$0.0402</td>
+        <td class="num">2,056</td>
+        <td><span class="pill pill-bad">HIGH_ERROR_RATE</span> <span class="pill pill-bad">RETRY_LOOP</span></td>
+      </tr>
+      <tr>
+        <td class="mono"><span class="srv">enterprise-tools-mcp:</span>vector_rag_query</td>
+        <td class="num">2</td>
+        <td class="num">$0.1121</td>
+        <td class="num ">$0.0000</td>
+        <td class="num">3,600</td>
+        <td><span class="pill pill-info">OVERSIZED_OUTPUT</span></td>
+      </tr>
+      <tr>
+        <td class="mono"><span class="srv">agent-runtime-sdk:</span>crm_enrich_company</td>
+        <td class="num">1</td>
+        <td class="num">$0.0805</td>
+        <td class="num ">$0.0000</td>
+        <td class="num">95</td>
+        <td><span class="pill pill-ok">HEALTHY</span></td>
+      </tr>
+      <tr>
+        <td class="mono"><span class="srv">agent-runtime-sdk:</span>vector_rag_query</td>
+        <td class="num">2</td>
+        <td class="num">$0.0636</td>
+        <td class="num ">$0.0000</td>
+        <td class="num">1,656</td>
+        <td><span class="pill pill-ok">HEALTHY</span></td>
+      </tr>
+      <tr>
+        <td class="mono"><span class="srv">enterprise-tools-mcp:</span>sql_warehouse_query</td>
+        <td class="num">2</td>
+        <td class="num">$0.0326</td>
+        <td class="num ">$0.0000</td>
+        <td class="num">250</td>
+        <td><span class="pill pill-bad">HIGH_ERROR_RATE</span></td>
+      </tr>
+      <tr>
+        <td class="mono"><span class="srv">enterprise-tools-mcp:</span>llm_summarize_thread</td>
+        <td class="num">1</td>
+        <td class="num">$0.0228</td>
+        <td class="num ">$0.0000</td>
+        <td class="num">680</td>
+        <td><span class="pill pill-ok">HEALTHY</span></td>
+      </tr>
+      <tr>
+        <td class="mono"><span class="srv">agent-runtime-sdk:</span>llm_summarize_thread</td>
+        <td class="num">2</td>
+        <td class="num">$0.0213</td>
+        <td class="num ">$0.0000</td>
+        <td class="num">315</td>
+        <td><span class="pill pill-ok">HEALTHY</span></td>
+      </tr>
+      <tr>
+        <td class="mono"><span class="srv">enterprise-tools-mcp:</span>web_search</td>
+        <td class="num">3</td>
+        <td class="num">$0.0151</td>
+        <td class="num text-rose">$0.0100</td>
+        <td class="num">24</td>
+        <td><span class="pill pill-bad">HIGH_ERROR_RATE</span> <span class="pill pill-bad">RETRY_LOOP</span></td>
+      </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Top Slow &amp; Failing Tools</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th class="num">Errors / Calls</th>
+            <th class="num">Retries</th>
+            <th class="num">P95 Latency</th>
+            <th>Error Codes</th>
+          </tr>
+        </thead>
+        <tbody>
+        <tr>
+          <td class="mono"><span class="srv">enterprise-tools-mcp:</span>web_search</td>
+          <td class="num">2 / 3</td>
+          <td class="num">2</td>
+          <td class="num">43.9 ms</td>
+          <td class="mono">RATE_LIMITED (2)</td>
+        </tr>
+        <tr>
+          <td class="mono"><span class="srv">enterprise-tools-mcp:</span>pdf_ocr_extract</td>
+          <td class="num">1 / 2</td>
+          <td class="num">1</td>
+          <td class="num">218.3 ms</td>
+          <td class="mono">TIMEOUT (1)</td>
+        </tr>
+        <tr>
+          <td class="mono"><span class="srv">agent-runtime-sdk:</span>llm_deep_research</td>
+          <td class="num">1 / 2</td>
+          <td class="num">1</td>
+          <td class="num">151.0 ms</td>
+          <td class="mono">RATE_LIMITED (1)</td>
+        </tr>
+        <tr>
+          <td class="mono"><span class="srv">enterprise-tools-mcp:</span>sql_warehouse_query</td>
+          <td class="num">1 / 2</td>
+          <td class="num">0</td>
+          <td class="num">71.2 ms</td>
+          <td class="mono">WAREHOUSE_TIMEOUT (1)</td>
+        </tr>
+        <tr>
+          <td class="mono"><span class="srv">enterprise-tools-mcp:</span>vector_rag_query</td>
+          <td class="num">0 / 2</td>
+          <td class="num">0</td>
+          <td class="num">61.8 ms</td>
+          <td class="mono"><span class="muted">—</span></td>
+        </tr>
+        <tr>
+          <td class="mono"><span class="srv">enterprise-tools-mcp:</span>llm_summarize_thread</td>
+          <td class="num">0 / 1</td>
+          <td class="num">0</td>
+          <td class="num">61.7 ms</td>
+          <td class="mono"><span class="muted">—</span></td>
+        </tr>
+        <tr>
+          <td class="mono"><span class="srv">enterprise-tools-mcp:</span>crm_enrich_company</td>
+          <td class="num">0 / 2</td>
+          <td class="num">0</td>
+          <td class="num">44.7 ms</td>
+          <td class="mono"><span class="muted">—</span></td>
+        </tr>
+        <tr>
+          <td class="mono"><span class="srv">agent-runtime-sdk:</span>vector_rag_query</td>
+          <td class="num">0 / 2</td>
+          <td class="num">0</td>
+          <td class="num">44.1 ms</td>
+          <td class="mono"><span class="muted">—</span></td>
+        </tr>
+        <tr>
+          <td class="mono"><span class="srv">agent-runtime-sdk:</span>crm_enrich_company</td>
+          <td class="num">0 / 1</td>
+          <td class="num">0</td>
+          <td class="num">31.6 ms</td>
+          <td class="mono"><span class="muted">—</span></td>
+        </tr>
+        <tr>
+          <td class="mono"><span class="srv">agent-runtime-sdk:</span>llm_summarize_thread</td>
+          <td class="num">0 / 2</td>
+          <td class="num">0</td>
+          <td class="num">30.7 ms</td>
+          <td class="mono"><span class="muted">—</span></td>
+        </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Autostep MCP Cost Interceptor &middot; Local telemetry aggregated with zero external dependencies</footer>
+</div>
+</body>
+</html>

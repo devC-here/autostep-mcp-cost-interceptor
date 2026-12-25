@@ -1,0 +1,553 @@
+{
+  "title": "Autostep Sample Workflow P&L & Bottleneck ROI Card",
+  "generated_at": "2026-12-25T04:47:08.527Z",
+  "total_calls": 23,
+  "ok_calls": 18,
+  "error_calls": 5,
+  "error_rate": 0.2174,
+  "total_cost_usd": 1.040376,
+  "retry_calls": 4,
+  "retry_waste_usd": 0.050698,
+  "error_cost_usd": 0.012057,
+  "total_input_tokens": 22998,
+  "total_output_tokens": 20056,
+  "latency_avg_ms": 60.2,
+  "latency_p50_ms": 44.78,
+  "latency_p95_ms": 194.96,
+  "latency_max_ms": 219.28,
+  "estimated_savings_opportunity_usd": 0.10157,
+  "savings_pct": 9.76,
+  "savings_breakdown": [
+    {
+      "category": "Retry Elimination",
+      "estimated_savings_usd": 0.050698,
+      "rationale": "4 retry attempt(s) superseded or still failing; fix via backoff, jitter, and idempotency keys."
+    },
+    {
+      "category": "Payload Truncation",
+      "estimated_savings_usd": 0.044843,
+      "rationale": "Tools averaging >= 2,500 output tokens (vector_rag_query); ~40% reduction via top-k/pagination."
+    },
+    {
+      "category": "Error Guardrails",
+      "estimated_savings_usd": 0.006029,
+      "rationale": "Standalone failed call spend $0.0121; ~50% recoverable via pre-flight schema/rate checks."
+    }
+  ],
+  "workflows": [
+    {
+      "workflow_id": "exec-research-brief",
+      "total_calls": 4,
+      "ok_calls": 3,
+      "error_calls": 1,
+      "error_rate": 0.25,
+      "total_cost_usd": 0.467945,
+      "cost_share_pct": 44.98,
+      "retry_calls": 1,
+      "retry_waste_usd": 0.000435,
+      "error_cost_usd": 0,
+      "total_input_tokens": 9996,
+      "total_output_tokens": 3296,
+      "latency_avg_ms": 71.6,
+      "latency_p95_ms": 144.09
+    },
+    {
+      "workflow_id": "lead-enrichment-pipeline",
+      "total_calls": 8,
+      "ok_calls": 6,
+      "error_calls": 2,
+      "error_rate": 0.25,
+      "total_cost_usd": 0.255159,
+      "cost_share_pct": 24.53,
+      "retry_calls": 2,
+      "retry_waste_usd": 0.01002,
+      "error_cost_usd": 0,
+      "total_input_tokens": 4650,
+      "total_output_tokens": 4597,
+      "latency_avg_ms": 41.59,
+      "latency_p95_ms": 61.87
+    },
+    {
+      "workflow_id": "compliance-doc-audit",
+      "total_calls": 6,
+      "ok_calls": 4,
+      "error_calls": 2,
+      "error_rate": 0.3333,
+      "total_cost_usd": 0.232333,
+      "cost_share_pct": 22.33,
+      "retry_calls": 1,
+      "retry_waste_usd": 0.040243,
+      "error_cost_usd": 0.012057,
+      "total_input_tokens": 1070,
+      "total_output_tokens": 8221,
+      "latency_avg_ms": 104.87,
+      "latency_p95_ms": 214.33
+    },
+    {
+      "workflow_id": "support-ticket-triage",
+      "total_calls": 5,
+      "ok_calls": 5,
+      "error_calls": 0,
+      "error_rate": 0,
+      "total_cost_usd": 0.084939,
+      "cost_share_pct": 8.16,
+      "retry_calls": 0,
+      "retry_waste_usd": 0,
+      "error_cost_usd": 0,
+      "total_input_tokens": 7282,
+      "total_output_tokens": 3942,
+      "latency_avg_ms": 27.25,
+      "latency_p95_ms": 42.67
+    }
+  ],
+  "top_cost_drivers": [
+    {
+      "server_name": "agent-runtime-sdk",
+      "tool_name": "llm_deep_research",
+      "total_calls": 2,
+      "error_calls": 1,
+      "error_rate": 0.5,
+      "retry_calls": 1,
+      "total_cost_usd": 0.387435,
+      "cost_share_pct": 37.24,
+      "retry_waste_usd": 0.000435,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.193718,
+      "avg_input_tokens": 4914.5,
+      "avg_output_tokens": 1600,
+      "latency_avg_ms": 120,
+      "latency_p95_ms": 150.98,
+      "bottleneck_flags": [
+        "HIGH_ERROR_RATE",
+        "RETRY_LOOP"
+      ],
+      "top_error_codes": [
+        {
+          "code": "RATE_LIMITED",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "server_name": "enterprise-tools-mcp",
+      "tool_name": "crm_enrich_company",
+      "total_calls": 2,
+      "error_calls": 0,
+      "error_rate": 0,
+      "retry_calls": 0,
+      "total_cost_usd": 0.161248,
+      "cost_share_pct": 15.5,
+      "retry_waste_usd": 0,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.080624,
+      "avg_input_tokens": 180,
+      "avg_output_tokens": 120,
+      "latency_avg_ms": 44.17,
+      "latency_p95_ms": 44.72,
+      "bottleneck_flags": [],
+      "top_error_codes": []
+    },
+    {
+      "server_name": "enterprise-tools-mcp",
+      "tool_name": "pdf_ocr_extract",
+      "total_calls": 2,
+      "error_calls": 1,
+      "error_rate": 0.5,
+      "retry_calls": 1,
+      "total_cost_usd": 0.143693,
+      "cost_share_pct": 13.81,
+      "retry_waste_usd": 0.040243,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.071847,
+      "avg_input_tokens": 335.5,
+      "avg_output_tokens": 2056,
+      "latency_avg_ms": 209.38,
+      "latency_p95_ms": 218.29,
+      "bottleneck_flags": [
+        "HIGH_ERROR_RATE",
+        "RETRY_LOOP"
+      ],
+      "top_error_codes": [
+        {
+          "code": "TIMEOUT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "server_name": "enterprise-tools-mcp",
+      "tool_name": "vector_rag_query",
+      "total_calls": 2,
+      "error_calls": 0,
+      "error_rate": 0,
+      "retry_calls": 0,
+      "total_cost_usd": 0.112108,
+      "cost_share_pct": 10.78,
+      "retry_waste_usd": 0,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.056054,
+      "avg_input_tokens": 18,
+      "avg_output_tokens": 3600,
+      "latency_avg_ms": 60.39,
+      "latency_p95_ms": 61.8,
+      "bottleneck_flags": [
+        "OVERSIZED_OUTPUT"
+      ],
+      "top_error_codes": []
+    },
+    {
+      "server_name": "agent-runtime-sdk",
+      "tool_name": "crm_enrich_company",
+      "total_calls": 1,
+      "error_calls": 0,
+      "error_rate": 0,
+      "retry_calls": 0,
+      "total_cost_usd": 0.080508,
+      "cost_share_pct": 7.74,
+      "retry_waste_usd": 0,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.080508,
+      "avg_input_tokens": 160,
+      "avg_output_tokens": 95,
+      "latency_avg_ms": 31.65,
+      "latency_p95_ms": 31.65,
+      "bottleneck_flags": [],
+      "top_error_codes": []
+    },
+    {
+      "server_name": "agent-runtime-sdk",
+      "tool_name": "vector_rag_query",
+      "total_calls": 2,
+      "error_calls": 0,
+      "error_rate": 0,
+      "retry_calls": 0,
+      "total_cost_usd": 0.063637,
+      "cost_share_pct": 6.12,
+      "retry_waste_usd": 0,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.031819,
+      "avg_input_tokens": 1662,
+      "avg_output_tokens": 1655.5,
+      "latency_avg_ms": 30.04,
+      "latency_p95_ms": 44.09,
+      "bottleneck_flags": [],
+      "top_error_codes": []
+    },
+    {
+      "server_name": "enterprise-tools-mcp",
+      "tool_name": "sql_warehouse_query",
+      "total_calls": 2,
+      "error_calls": 1,
+      "error_rate": 0.5,
+      "retry_calls": 0,
+      "total_cost_usd": 0.032577,
+      "cost_share_pct": 3.13,
+      "retry_waste_usd": 0,
+      "error_cost_usd": 0.012057,
+      "avg_cost_per_call_usd": 0.016289,
+      "avg_input_tokens": 179.5,
+      "avg_output_tokens": 250,
+      "latency_avg_ms": 60.87,
+      "latency_p95_ms": 71.18,
+      "bottleneck_flags": [
+        "HIGH_ERROR_RATE"
+      ],
+      "top_error_codes": [
+        {
+          "code": "WAREHOUSE_TIMEOUT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "server_name": "enterprise-tools-mcp",
+      "tool_name": "llm_summarize_thread",
+      "total_calls": 1,
+      "error_calls": 0,
+      "error_rate": 0,
+      "retry_calls": 0,
+      "total_cost_usd": 0.0228,
+      "cost_share_pct": 2.19,
+      "retry_waste_usd": 0,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.0228,
+      "avg_input_tokens": 4200,
+      "avg_output_tokens": 680,
+      "latency_avg_ms": 61.7,
+      "latency_p95_ms": 61.7,
+      "bottleneck_flags": [],
+      "top_error_codes": []
+    },
+    {
+      "server_name": "agent-runtime-sdk",
+      "tool_name": "llm_summarize_thread",
+      "total_calls": 2,
+      "error_calls": 0,
+      "error_rate": 0,
+      "retry_calls": 0,
+      "total_cost_usd": 0.0213,
+      "cost_share_pct": 2.05,
+      "retry_waste_usd": 0,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.01065,
+      "avg_input_tokens": 1975,
+      "avg_output_tokens": 315,
+      "latency_avg_ms": 30.24,
+      "latency_p95_ms": 30.7,
+      "bottleneck_flags": [],
+      "top_error_codes": []
+    },
+    {
+      "server_name": "enterprise-tools-mcp",
+      "tool_name": "web_search",
+      "total_calls": 3,
+      "error_calls": 2,
+      "error_rate": 0.6667,
+      "retry_calls": 2,
+      "total_cost_usd": 0.015051,
+      "cost_share_pct": 1.45,
+      "retry_waste_usd": 0.01002,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.005017,
+      "avg_input_tokens": 17.33,
+      "avg_output_tokens": 24,
+      "latency_avg_ms": 35.26,
+      "latency_p95_ms": 43.85,
+      "bottleneck_flags": [
+        "HIGH_ERROR_RATE",
+        "RETRY_LOOP"
+      ],
+      "top_error_codes": [
+        {
+          "code": "RATE_LIMITED",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "top_slow_failing_tools": [
+    {
+      "server_name": "enterprise-tools-mcp",
+      "tool_name": "web_search",
+      "total_calls": 3,
+      "error_calls": 2,
+      "error_rate": 0.6667,
+      "retry_calls": 2,
+      "total_cost_usd": 0.015051,
+      "cost_share_pct": 1.45,
+      "retry_waste_usd": 0.01002,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.005017,
+      "avg_input_tokens": 17.33,
+      "avg_output_tokens": 24,
+      "latency_avg_ms": 35.26,
+      "latency_p95_ms": 43.85,
+      "bottleneck_flags": [
+        "HIGH_ERROR_RATE",
+        "RETRY_LOOP"
+      ],
+      "top_error_codes": [
+        {
+          "code": "RATE_LIMITED",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "server_name": "enterprise-tools-mcp",
+      "tool_name": "pdf_ocr_extract",
+      "total_calls": 2,
+      "error_calls": 1,
+      "error_rate": 0.5,
+      "retry_calls": 1,
+      "total_cost_usd": 0.143693,
+      "cost_share_pct": 13.81,
+      "retry_waste_usd": 0.040243,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.071847,
+      "avg_input_tokens": 335.5,
+      "avg_output_tokens": 2056,
+      "latency_avg_ms": 209.38,
+      "latency_p95_ms": 218.29,
+      "bottleneck_flags": [
+        "HIGH_ERROR_RATE",
+        "RETRY_LOOP"
+      ],
+      "top_error_codes": [
+        {
+          "code": "TIMEOUT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "server_name": "agent-runtime-sdk",
+      "tool_name": "llm_deep_research",
+      "total_calls": 2,
+      "error_calls": 1,
+      "error_rate": 0.5,
+      "retry_calls": 1,
+      "total_cost_usd": 0.387435,
+      "cost_share_pct": 37.24,
+      "retry_waste_usd": 0.000435,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.193718,
+      "avg_input_tokens": 4914.5,
+      "avg_output_tokens": 1600,
+      "latency_avg_ms": 120,
+      "latency_p95_ms": 150.98,
+      "bottleneck_flags": [
+        "HIGH_ERROR_RATE",
+        "RETRY_LOOP"
+      ],
+      "top_error_codes": [
+        {
+          "code": "RATE_LIMITED",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "server_name": "enterprise-tools-mcp",
+      "tool_name": "sql_warehouse_query",
+      "total_calls": 2,
+      "error_calls": 1,
+      "error_rate": 0.5,
+      "retry_calls": 0,
+      "total_cost_usd": 0.032577,
+      "cost_share_pct": 3.13,
+      "retry_waste_usd": 0,
+      "error_cost_usd": 0.012057,
+      "avg_cost_per_call_usd": 0.016289,
+      "avg_input_tokens": 179.5,
+      "avg_output_tokens": 250,
+      "latency_avg_ms": 60.87,
+      "latency_p95_ms": 71.18,
+      "bottleneck_flags": [
+        "HIGH_ERROR_RATE"
+      ],
+      "top_error_codes": [
+        {
+          "code": "WAREHOUSE_TIMEOUT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "server_name": "enterprise-tools-mcp",
+      "tool_name": "vector_rag_query",
+      "total_calls": 2,
+      "error_calls": 0,
+      "error_rate": 0,
+      "retry_calls": 0,
+      "total_cost_usd": 0.112108,
+      "cost_share_pct": 10.78,
+      "retry_waste_usd": 0,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.056054,
+      "avg_input_tokens": 18,
+      "avg_output_tokens": 3600,
+      "latency_avg_ms": 60.39,
+      "latency_p95_ms": 61.8,
+      "bottleneck_flags": [
+        "OVERSIZED_OUTPUT"
+      ],
+      "top_error_codes": []
+    },
+    {
+      "server_name": "enterprise-tools-mcp",
+      "tool_name": "llm_summarize_thread",
+      "total_calls": 1,
+      "error_calls": 0,
+      "error_rate": 0,
+      "retry_calls": 0,
+      "total_cost_usd": 0.0228,
+      "cost_share_pct": 2.19,
+      "retry_waste_usd": 0,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.0228,
+      "avg_input_tokens": 4200,
+      "avg_output_tokens": 680,
+      "latency_avg_ms": 61.7,
+      "latency_p95_ms": 61.7,
+      "bottleneck_flags": [],
+      "top_error_codes": []
+    },
+    {
+      "server_name": "enterprise-tools-mcp",
+      "tool_name": "crm_enrich_company",
+      "total_calls": 2,
+      "error_calls": 0,
+      "error_rate": 0,
+      "retry_calls": 0,
+      "total_cost_usd": 0.161248,
+      "cost_share_pct": 15.5,
+      "retry_waste_usd": 0,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.080624,
+      "avg_input_tokens": 180,
+      "avg_output_tokens": 120,
+      "latency_avg_ms": 44.17,
+      "latency_p95_ms": 44.72,
+      "bottleneck_flags": [],
+      "top_error_codes": []
+    },
+    {
+      "server_name": "agent-runtime-sdk",
+      "tool_name": "vector_rag_query",
+      "total_calls": 2,
+      "error_calls": 0,
+      "error_rate": 0,
+      "retry_calls": 0,
+      "total_cost_usd": 0.063637,
+      "cost_share_pct": 6.12,
+      "retry_waste_usd": 0,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.031819,
+      "avg_input_tokens": 1662,
+      "avg_output_tokens": 1655.5,
+      "latency_avg_ms": 30.04,
+      "latency_p95_ms": 44.09,
+      "bottleneck_flags": [],
+      "top_error_codes": []
+    },
+    {
+      "server_name": "agent-runtime-sdk",
+      "tool_name": "crm_enrich_company",
+      "total_calls": 1,
+      "error_calls": 0,
+      "error_rate": 0,
+      "retry_calls": 0,
+      "total_cost_usd": 0.080508,
+      "cost_share_pct": 7.74,
+      "retry_waste_usd": 0,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.080508,
+      "avg_input_tokens": 160,
+      "avg_output_tokens": 95,
+      "latency_avg_ms": 31.65,
+      "latency_p95_ms": 31.65,
+      "bottleneck_flags": [],
+      "top_error_codes": []
+    },
+    {
+      "server_name": "agent-runtime-sdk",
+      "tool_name": "llm_summarize_thread",
+      "total_calls": 2,
+      "error_calls": 0,
+      "error_rate": 0,
+      "retry_calls": 0,
+      "total_cost_usd": 0.0213,
+      "cost_share_pct": 2.05,
+      "retry_waste_usd": 0,
+      "error_cost_usd": 0,
+      "avg_cost_per_call_usd": 0.01065,
+      "avg_input_tokens": 1975,
+      "avg_output_tokens": 315,
+      "latency_avg_ms": 30.24,
+      "latency_p95_ms": 30.7,
+      "bottleneck_flags": [],
+      "top_error_codes": []
+    }
+  ]
+}

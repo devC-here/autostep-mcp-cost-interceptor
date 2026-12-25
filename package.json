@@ -1,0 +1,36 @@
+{
+  "name": "autostep-mcp-cost-interceptor",
+  "version": "0.1.0",
+  "description": "Zero-dependency MCP tool-call cost, latency, error, and retry-waste interceptor with Workflow P&L / Bottleneck ROI Card reporting.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "bin": {
+    "autostep-proxy": "./src/proxy.mjs",
+    "autostep-report": "./src/report.mjs"
+  },
+  "exports": {
+    ".": "./src/interceptor.mjs",
+    "./pricing": "./src/pricing.mjs",
+    "./store": "./src/store.mjs",
+    "./report": "./src/report.mjs",
+    "./proxy": "./src/proxy.mjs"
+  },
+  "scripts": {
+    "demo": "node src/demo.mjs",
+    "proxy": "node src/proxy.mjs",
+    "report": "node src/report.mjs",
+    "test": "node --test test/interceptor.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "cost-tracking",
+    "observability",
+    "unit-economics",
+    "roi",
+    "autostep"
+  ]
+}
